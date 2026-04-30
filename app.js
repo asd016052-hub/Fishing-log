@@ -1,4 +1,30 @@
 const $=id=>document.getElementById(id);const storageKey="fishingLogRecordsV3";let photoData="",map,marker;const pickerData={method:{title:"選擇釣法",empty:"請選擇",options:["磯釣","前打","灘釣","路亞","船釣","沉底"]},tide:{title:"選擇潮汐",empty:"尚未填寫",options:["滿潮前","滿潮後","退潮","乾潮底","漲潮","轉流"]},searchMethod:{title:"搜尋釣法",empty:"全部釣法",options:["磯釣","前打","灘釣","路亞","船釣","沉底"]}};let activePicker=null,tempValue="";
+const pickerData = {
+
+  method: {
+    title: "選擇釣法",
+    empty: "請選擇",
+    options: ["磯釣","前打","灘釣","路亞","船釣","沉底"]
+  },
+
+  spotType: {
+    title: "釣場",
+    empty: "請選擇",
+    options: ["防波堤","消波塊","海蝕平臺","沙灘","蚵棚","潟湖","礁島","近海","遠海","出海口"]
+  },
+
+  rod: {
+    title: "釣竿",
+    empty: "請選擇",
+    options: [
+      "Shimano FireBlood Gure SURVEYOR 1.7",
+      "上興 岸道二 BG MAJOR POWER",
+      "Gamakatsu 海上釣堀 Corespec II 真鯛 青物",
+      "前打竿","手竿","筏竿","磯投竿","無"
+    ]
+  }
+
+};
 function todayString(){return new Date().toISOString().slice(0,10)}function timeString(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}$("date").value=todayString();$("time").value=timeString();
 function setPickerValue(id,val){$(id).value=val||"";const btn=document.querySelector(`[data-picker="${id}"]`);if(btn){btn.textContent=val||pickerData[id].empty}if(id==="searchMethod")renderAll()}
 document.querySelectorAll(".picker-button").forEach(btn=>btn.addEventListener("click",()=>openPicker(btn.dataset.picker)));

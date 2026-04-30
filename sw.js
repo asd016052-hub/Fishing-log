@@ -1,10 +1,1 @@
-const cacheName = "fishing-log-pwa-v1";
-const assets = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon.svg"];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
-});
-
-self.addEventListener("fetch", (event) => {
-  event.respondWith(caches.match(event.request).then(response => response || fetch(event.request)));
-});
+const cacheName="fishing-log-pwa-v3";const assets=["./","index.html","style.css","app.js","manifest.json","icon.svg"];self.addEventListener("install",e=>{e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)))});self.addEventListener("fetch",e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

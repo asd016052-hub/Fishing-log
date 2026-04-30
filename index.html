@@ -5,94 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>釣魚日誌</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="apple-touch-icon" href="icon.svg" />
 </head>
 <body>
-  <header>
-    <h1>釣魚日誌</h1>
-    <p>漁獲照片・釣點・潮汐・年月日歸檔</p>
-  </header>
+<header><h1>釣魚日誌</h1><p>漁獲照片・釣法・釣點・潮汐・統計分析</p></header>
 
-  <main>
-    <section class="card">
-      <h2>新增紀錄</h2>
-      <label>漁獲照片
-        <input id="photo" type="file" accept="image/*" />
-      </label>
+<main>
+<section class="card">
+<h2>新增紀錄</h2>
 
-      <img id="preview" class="preview hidden" alt="照片預覽" />
+<label>漁獲照片<input id="photo" type="file" accept="image/*" /></label>
+<img id="preview" class="preview hidden" alt="照片預覽" />
+<div class="hint">上傳照片後會盡量自動讀取照片時間與 GPS。若照片沒有位置資料，會改抓目前手機位置。</div>
 
-      <div class="grid">
-        <label>日期
-          <input id="date" type="date" />
-        </label>
-        <label>時間
-          <input id="time" type="time" />
-        </label>
-      </div>
+<div class="grid">
+  <label>日期<input id="date" type="date" /></label>
+  <label>時間<input id="time" type="time" /></label>
+</div>
 
-      <label>釣點名稱
-        <input id="spotName" placeholder="例如：安平保七南堤" />
-      </label>
+<label>釣法
+  <button class="picker-button" type="button" data-picker="method">請選擇</button>
+  <input id="method" type="hidden" />
+</label>
 
-      <div class="grid">
-        <label>緯度
-          <input id="lat" inputmode="decimal" placeholder="例如：22.99" />
-        </label>
-        <label>經度
-          <input id="lng" inputmode="decimal" placeholder="例如：120.15" />
-        </label>
-      </div>
+<label>釣點名稱<input id="spotName" placeholder="例如：安平保七南堤" /></label>
+<div id="map"></div>
+<div class="grid"><label>緯度<input id="lat" inputmode="decimal" /></label><label>經度<input id="lng" inputmode="decimal" /></label></div>
+<button id="useLocation" type="button">重新抓目前位置</button>
 
-      <button id="useLocation" type="button">使用目前位置</button>
+<label>魚種／漁獲<input id="catchName" placeholder="例如：紅沙、臭肚、黑格" /></label>
+<label>魚的重量<input id="weight" inputmode="decimal" placeholder="例如：1.2 公斤 / 600 克" /></label>
+<label>釣竿／釣組<textarea id="rig" rows="3" placeholder="例如：FireBlood 1.7、PE 2.0、子線 4.0、一噚、雙鉤、浮標 3.0"></textarea></label>
 
-      <label>魚種／漁獲
-        <input id="catchName" placeholder="例如：紅沙、臭肚、黑格" />
-      </label>
+<label>潮汐狀況
+  <button class="picker-button" type="button" data-picker="tide">尚未填寫</button>
+  <input id="tide" type="hidden" />
+</label>
 
-      <label>潮汐狀況
-        <select id="tide">
-          <option value="">尚未填寫</option>
-          <option>滿潮前</option>
-          <option>滿潮後</option>
-          <option>退潮</option>
-          <option>乾潮底</option>
-          <option>漲潮</option>
-          <option>轉流</option>
-        </select>
-      </label>
+<label>備註<textarea id="note" rows="3" placeholder="流水、餌料、魚訊、釣棚、鉛重..."></textarea></label>
+<button id="save" class="primary" type="button">儲存紀錄</button>
+</section>
 
-      <label>備註
-        <textarea id="note" rows="3" placeholder="流水、餌料、魚訊、釣棚、鉛重..."></textarea>
-      </label>
+<section class="card"><h2>搜尋</h2>
+<div class="grid"><label>年份<input id="searchYear" type="number" placeholder="2024" /></label><label>月份<input id="searchMonth" type="number" min="1" max="12" placeholder="1" /></label></div>
+<label>日期<input id="searchDate" type="date" /></label>
 
-      <button id="save" class="primary" type="button">儲存紀錄</button>
-    </section>
+<label>釣法
+  <button class="picker-button" type="button" data-picker="searchMethod">全部釣法</button>
+  <input id="searchMethod" type="hidden" />
+</label>
 
-    <section class="card">
-      <h2>搜尋</h2>
-      <div class="grid">
-        <label>年份
-          <input id="searchYear" type="number" placeholder="2024" />
-        </label>
-        <label>月份
-          <input id="searchMonth" type="number" min="1" max="12" placeholder="1" />
-        </label>
-      </div>
-      <label>日期
-        <input id="searchDate" type="date" />
-      </label>
-      <button id="clearSearch" type="button">清除搜尋</button>
-    </section>
+<label>魚種搜尋<input id="searchFish" placeholder="例如：紅沙" /></label>
+<button id="clearSearch" type="button">清除搜尋</button></section>
 
-    <section>
-      <h2 class="list-title">紀錄</h2>
-      <div id="records"></div>
-    </section>
-  </main>
+<section class="card"><h2>統計分析</h2><div id="stats" class="stats"></div></section>
+<section><h2 class="list-title">紀錄</h2><div id="records"></div></section>
+</main>
 
-  <script src="app.js"></script>
-</body>
-</html>
+<div id="pickerOverlay" class="picker-overlay hidden">
+  <div class="picker-sheet">
+    <div class="picker-top">
+      <button id="pickerCancel" class="picker-cancel" type="button">取消</button>
+      <div id="pickerTitle" class="picker-title">選擇</div>
+      <button id="pickerDone" class="picker-done" type="button">完成</button>
+    </div>
+    <div class="wheel-wrap">
+      <div class="wheel-highlight"></div>
+      <div id="wheel" class="wheel"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>釣魚日誌</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+</head>
+<body>
+  <header>
+    <h1>釣魚日誌</h1>
+    <p>漁獲照片・釣點・潮汐・年月日歸檔</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>新增紀錄</h2>
+      <label>漁獲照片
+        <input id="photo" type="file" accept="image/*" />
+      </label>
+
+      <img id="preview" class="preview hidden" alt="照片預覽" />
+
+      <div class="grid">
+        <label>日期
+          <input id="date" type="date" />
+        </label>
+        <label>時間
+          <input id="time" type="time" />
+        </label>
+      </div>
+
+      <label>釣點名稱
+        <input id="spotName" placeholder="例如：安平保七南堤" />
+      </label>
+
+      <div class="grid">
+        <label>緯度
+          <input id="lat" inputmode="decimal" placeholder="例如：22.99" />
+        </label>
+        <label>經度
+          <input id="lng" inputmode="decimal" placeholder="例如：120.15" />
+        </label>
+      </div>
+
+      <button id="useLocation" type="button">使用目前位置</button>
+
+      <label>魚種／漁獲
+        <input id="catchName" placeholder="例如：紅沙、臭肚、黑格" />
+      </label>
+
+      <label>潮汐狀況
+        <select id="tide">
+          <option value="">尚未填寫</option>
+          <option>滿潮前</option>
+          <option>滿潮後</option>
+          <option>退潮</option>
+          <option>乾潮底</option>
+          <option>漲潮</option>
+          <option>轉流</option>
+        </select>
+      </label>
+
+      <label>備註
+        <textarea id="note" rows="3" placeholder="流水、餌料、魚訊、釣棚、鉛重..."></textarea>
+      </label>
+
+      <button id="save" class="primary" type="button">儲存紀錄</button>
+    </section>
+
+    <section class="card">
+      <h2>搜尋</h2>
+      <div class="grid">
+        <label>年份
+          <input id="searchYear" type="number" placeholder="2024" />
+        </label>
+        <label>月份
+          <input id="searchMonth" type="number" min="1" max="12" placeholder="1" />
+        </label>
+      </div>
+      <label>日期
+        <input id="searchDate" type="date" />
+      </label>
+      <button id="clearSearch" type="button">清除搜尋</button>
+    </section>
+
+    <section>
+      <h2 class="list-title">紀錄</h2>
+      <div id="records"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

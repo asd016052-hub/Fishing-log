@@ -1,38 +1,166 @@
-const $=id=>document.getElementById(id);
-const storageKey="fishingLogRecordsV4";
-const pickerData={"method": {"title": "選擇釣法", "empty": "請選擇", "options": ["磯釣", "前打", "灘釣", "路亞", "船釣", "沉底"]}, "spotType": {"title": "釣場", "empty": "請選擇", "options": ["防波堤", "消波塊", "海蝕平臺", "沙灘", "蚵棚", "潟湖", "礁島", "近海", "遠海", "出海口"]}, "rod": {"title": "釣竿", "empty": "請選擇", "options": ["Shimano FireBlood Gure SURVEYOR 1.7", "上興 岸道二 BG MAJOR POWER", "Gamakatsu 海上釣堀 Corespec II 真鯛 青物", "前打竿", "手竿", "筏竿", "磯投竿", "無"]}, "reel": {"title": "卷線器", "empty": "請選擇", "options": ["Shimano 19 BB-X TECHNIUM FIRE BLOOD 3000DXG", "DIAWA BG MQ 8000H", "Shimano BB-X DESPINA C3000DXG ASIA EDITION", "牛車輪", "前打輪", "手線"]}, "floatType": {"title": "浮標", "empty": "請選擇", "options": ["長標", "短標", "阿波", "目印", "無"]}, "floatSize": {"title": "浮標號數", "empty": "請選擇", "options": ["000", "00", "1.0", "1.5", "2.0", "3.0", "無"]}, "foot": {"title": "絲腳", "empty": "請選擇", "options": ["單", "雙"]}, "mainLine": {"title": "母線", "empty": "請選擇", "options": ["PE", "尼龍"]}, "leader": {"title": "子線號數", "empty": "請選擇", "options": ["0.8", "1.0", "1.5", "1.7", "1.75", "2.0", "2.5", "3.0", "4.0", "16", "24", "30"]}, "hook": {"title": "鈎子", "empty": "請選擇", "options": ["千又", "小磯", "秋田狐", "伊勢尼", "丸世", "鐵板鈎"]}, "hookSize": {"title": "鈎子號數", "empty": "請選擇", "options": ["0.5", "0.8", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0", "8.0", "9.0", "12", "15", "18", "20"]}, "lure": {"title": "路亞", "empty": "請選擇", "options": ["波趴Popper", "鉛筆", "顫泳", "鐵板", "軟蟲", "無"]}, "bait": {"title": "釣餌", "empty": "請選擇", "options": ["南極蝦", "練餌", "青蟲", "赤蟲", "沙蟲", "白蝦肉", "大白蝦", "白蝦丁", "火燒蝦（狗蝦）", "沙蝦", "鬍鬚蝦", "金寶螺", "砢螅", "蚵仔", "藤壺", "海膽", "綠海草絲", "紅草", "小卷", "章魚", "白底仔", "青蚶", "紅腳仔", "丁香魚", "虱目魚", "吳郭魚", "土黃仔", "肉鰛仔", "豆仔", "鰹魚肉"]}, "tide": {"title": "潮汐狀況", "empty": "尚未填寫", "options": ["滿潮前", "滿潮後", "退潮", "乾潮底", "漲潮", "轉流"]}};
-let photoData="",map,marker,activePicker=null,tempValue="";
-const pickerKeys=Object.keys(pickerData);
-function todayString(){return new Date().toISOString().slice(0,10)}
-function timeString(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
-$("date").value=todayString();$("time").value=timeString();
-function setPickerValue(id,val){$(id).value=val||"";const btn=document.querySelector(`[data-picker="${id}"]`);if(btn)btn.textContent=val||pickerData[id].empty}
-document.querySelectorAll(".picker-button").forEach(btn=>btn.addEventListener("click",()=>openPicker(btn.dataset.picker)));
-function openPicker(id){activePicker=id;const data=pickerData[id];$("pickerTitle").textContent=data.title;const current=$(id).value;const opts=["",...data.options];$("wheel").innerHTML=opts.map(v=>`<div class="wheel-item ${v===current?"selected":""}" data-value="${v}">${v||data.empty}</div>`).join("");$("pickerOverlay").classList.remove("hidden");tempValue=current;setTimeout(()=>{(document.querySelector(".wheel-item.selected")||document.querySelector(".wheel-item"))?.scrollIntoView({block:"center"})},30)}
-$("wheel").addEventListener("scroll",()=>{clearTimeout(window.__wheelTimer);window.__wheelTimer=setTimeout(()=>{const items=[...document.querySelectorAll(".wheel-item")];const rect=$("wheel").getBoundingClientRect();const center=rect.top+rect.height/2;let best=items[0],dist=9999;items.forEach(it=>{const r=it.getBoundingClientRect();const d=Math.abs((r.top+r.height/2)-center);if(d<dist){dist=d;best=it}});items.forEach(i=>i.classList.remove("selected"));best.classList.add("selected");tempValue=best.dataset.value},80)});
-$("pickerCancel").addEventListener("click",()=>$("pickerOverlay").classList.add("hidden"));
-$("pickerDone").addEventListener("click",()=>{if(activePicker)setPickerValue(activePicker,tempValue);$("pickerOverlay").classList.add("hidden")});
-function setDateTimeFromDate(d){if(!d||isNaN(d.getTime()))return;$("date").value=d.toISOString().slice(0,10);$("time").value=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
-function initMap(){const a=22.9949,b=120.1467;map=L.map("map").setView([a,b],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(map);marker=L.marker([a,b],{draggable:true}).addTo(map);marker.on("dragend",()=>{const p=marker.getLatLng();setLatLng(p.lat,p.lng,false)});map.on("click",e=>setLatLng(e.latlng.lat,e.latlng.lng,true));$("lat").addEventListener("input",updateMarkerFromInputs);$("lng").addEventListener("input",updateMarkerFromInputs)}
-function setLatLng(lat,lng,move=true){$("lat").value=Number(lat).toFixed(6);$("lng").value=Number(lng).toFixed(6);marker.setLatLng([lat,lng]);if(move)map.setView([lat,lng],Math.max(map.getZoom(),15))}
-function updateMarkerFromInputs(){const lat=parseFloat($("lat").value),lng=parseFloat($("lng").value);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;marker.setLatLng([lat,lng]);map.setView([lat,lng],map.getZoom())}
-function autoUseCurrentLocation(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLatLng(p.coords.latitude,p.coords.longitude,true),()=>{},{enableHighAccuracy:true,timeout:10000})}
-function loadRecords(){try{return JSON.parse(localStorage.getItem(storageKey))||[]}catch{return[]}}
-function saveRecords(r){localStorage.setItem(storageKey,JSON.stringify(r))}
-$("photo").addEventListener("change",async()=>{const file=$("photo").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{photoData=reader.result;$("preview").src=photoData;$("preview").classList.remove("hidden")};reader.readAsDataURL(file);try{const exif=await exifr.parse(file,{gps:true,pick:["DateTimeOriginal","CreateDate","latitude","longitude"]});if(exif?.DateTimeOriginal)setDateTimeFromDate(new Date(exif.DateTimeOriginal));else if(exif?.CreateDate)setDateTimeFromDate(new Date(exif.CreateDate));if(Number.isFinite(exif?.latitude)&&Number.isFinite(exif?.longitude))setLatLng(exif.latitude,exif.longitude,true);else autoUseCurrentLocation()}catch{autoUseCurrentLocation()}});
-$("useLocation").addEventListener("click",()=>{if(!navigator.geolocation){alert("這台裝置不支援定位。");return}navigator.geolocation.getCurrentPosition(p=>setLatLng(p.coords.latitude,p.coords.longitude,true),()=>alert("無法取得位置，請確認 Safari 定位權限。"),{enableHighAccuracy:true,timeout:10000})});
-$("save").addEventListener("click",()=>{const date=$("date").value;if(!date){alert("請填日期");return}const r={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),photoData,date,time:$("time").value,year:Number(date.slice(0,4)),month:Number(date.slice(5,7)),day:Number(date.slice(8,10)),spotName:$("spotName").value.trim(),lat:$("lat").value.trim(),lng:$("lng").value.trim(),catchName:$("catchName").value.trim(),weight:$("weight").value.trim(),note:$("note").value.trim(),createdAt:new Date().toISOString()};pickerKeys.forEach(k=>r[k]=$(k).value);const records=loadRecords();records.unshift(r);saveRecords(records);resetForm();renderAll()});
-function resetForm(){$("photo").value="";photoData="";$("preview").src="";$("preview").classList.add("hidden");$("date").value=todayString();$("time").value=timeString();pickerKeys.forEach(k=>setPickerValue(k,""));["spotName","lat","lng","catchName","weight","note"].forEach(id=>$(id).value="");autoUseCurrentLocation()}
-function mapUrl(r){if(r.lat&&r.lng)return `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;if(r.spotName)return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.spotName)}`;return""}
-function filteredRecords(){let records=loadRecords();const y=$("searchYear").value,m=$("searchMonth").value,d=$("searchDate").value,fish=$("searchFish").value.trim();if(d)records=records.filter(r=>r.date===d);if(y)records=records.filter(r=>String(r.year)===String(y));if(m)records=records.filter(r=>String(r.month)===String(Number(m)));if(fish)records=records.filter(r=>(r.catchName||"").includes(fish));return records}
-function renderRecords(){const c=$("records"),records=filteredRecords();if(!records.length){c.innerHTML='<div class="empty">目前沒有符合的紀錄</div>';return}c.innerHTML=records.map(r=>{const url=mapUrl(r);const details=pickerKeys.map(k=>r[k]?`<p class="meta">${pickerData[k].title}：${esc(r[k])}</p>`:"").join("");return `<article class="record">${r.photoData?`<img src="${r.photoData}" alt="漁獲照片">`:""}<div class="record-body"><h3>${r.date} ${r.time||""}</h3><p class="meta">漁獲：${esc(r.catchName||"未填寫")}</p><p class="meta">重量：${esc(r.weight||"未填寫")}</p><p class="meta">釣點：${esc(r.spotName||"未填寫")}</p>${details}${r.note?`<p>${esc(r.note)}</p>`:""}${url?`<a class="map-link" href="${url}" target="_blank" rel="noopener">查看 Google Map 位置</a>`:""}<button class="delete" onclick="deleteRecord('${r.id}')">刪除此紀錄</button></div></article>`}).join("")}
-function renderStats(){const records=loadRecords(),methodCounts=countBy(records,"method"),fishCounts={};records.forEach(r=>(r.catchName||"").split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean).forEach(n=>fishCounts[n]=(fishCounts[n]||0)+1));$("stats").innerHTML=`<div class="stat-item"><div class="stat-title">總紀錄數</div><div class="stat-line">${records.length} 筆</div></div><div class="stat-item"><div class="stat-title">釣法統計</div><div class="stat-line">${toTopLines(methodCounts)||"尚無資料"}</div></div><div class="stat-item"><div class="stat-title">魚種分類</div><div class="stat-line">${toTopLines(fishCounts)||"尚無資料"}</div></div>`}
-function countBy(records,key){return records.reduce((a,r)=>{const v=r[key]||"未填寫";a[v]=(a[v]||0)+1;return a},{})}
-function toTopLines(obj){return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,c])=>`${esc(n)}：${c} 筆`).join("<br>")}
-function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
-window.deleteRecord=function(id){if(!confirm("確定刪除這筆紀錄？"))return;saveRecords(loadRecords().filter(r=>r.id!==id));renderAll()}
-function renderAll(){renderRecords();renderStats()}
-["searchYear","searchMonth","searchDate","searchFish"].forEach(id=>$(id).addEventListener("input",renderAll));
-$("clearSearch").addEventListener("click",()=>{["searchYear","searchMonth","searchDate","searchFish"].forEach(id=>$(id).value="");renderAll()});
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-initMap();autoUseCurrentLocation();renderAll();
+const $ = id => document.getElementById(id);
+const storageKey = "fishingLogRecordsV4";
+
+let map, marker;
+let photoData = "";
+
+// ===== 滑動選單資料 =====
+const pickerData = {
+  method: {
+    title: "選擇釣法",
+    empty: "請選擇",
+    options: ["磯釣","前打","灘釣","路亞","船釣","沉底"]
+  },
+  spotType: {
+    title: "釣場",
+    empty: "請選擇",
+    options: ["防波堤","消波塊","海蝕平臺","沙灘","蚵棚","潟湖","礁島","近海","遠海","出海口"]
+  },
+  rod: {
+    title: "釣竿",
+    empty: "請選擇",
+    options: [
+      "Shimano FireBlood Gure SURVEYOR 1.7",
+      "上興 岸道二 BG MAJOR POWER",
+      "Gamakatsu 海上釣堀 Corespec II 真鯛 青物",
+      "前打竿","手竿","筏竿","磯投竿","無"
+    ]
+  },
+  reel: {
+    title: "卷線器",
+    empty: "請選擇",
+    options: [
+      "Shimano 19 BB-X TECHNIUM FIRE BLOOD 3000DXG",
+      "DIAWA BG MQ 8000H",
+      "Shimano BB-X DESPINA C3000DXG",
+      "牛車輪","前打輪","手線"
+    ]
+  },
+  floatType: {
+    title: "浮標",
+    empty: "請選擇",
+    options: ["長標","短標","阿波","目印","無"]
+  },
+  floatSize: {
+    title: "浮標號數",
+    empty: "請選擇",
+    options: ["000","00","1.0","1.5","2.0","3.0","無"]
+  },
+  foot: {
+    title: "絲腳",
+    empty: "請選擇",
+    options: ["單","雙"]
+  },
+  mainLine: {
+    title: "母線",
+    empty: "請選擇",
+    options: ["PE","尼龍"]
+  },
+  leader: {
+    title: "子線號數",
+    empty: "請選擇",
+    options: ["0.8","1.0","1.5","2.0","2.5","3.0","4.0"]
+  },
+  hook: {
+    title: "鈎子",
+    empty: "請選擇",
+    options: ["千又","小磯","伊勢尼"]
+  },
+  hookSize: {
+    title: "鈎子號數",
+    empty: "請選擇",
+    options: ["1","2","3","4","5","6","7","8"]
+  },
+  lure: {
+    title: "路亞",
+    empty: "請選擇",
+    options: ["波趴","鉛筆","鐵板","軟蟲","無"]
+  },
+  bait: {
+    title: "釣餌",
+    empty: "請選擇",
+    options: ["南極蝦","青蟲","沙蟲","白蝦","小卷","魚肉"]
+  }
+};
+
+// ===== 建立滑動選單 =====
+document.querySelectorAll(".picker-button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.picker;
+    const data = pickerData[key];
+
+    const choice = prompt(
+      data.title + "\n\n" + data.options.join(" / ")
+    );
+
+    if (choice && data.options.includes(choice)) {
+      btn.innerText = choice;
+      $(key).value = choice;
+    } else if (choice) {
+      alert("請輸入正確選項");
+    }
+  });
+});
+
+// ===== 地圖 =====
+function initMap() {
+  map = L.map('map').setView([23.5, 121], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+  marker = L.marker([23.5,121]).addTo(map);
+
+  map.on("click", e => {
+    marker.setLatLng(e.latlng);
+    $("lat").value = e.latlng.lat.toFixed(6);
+    $("lng").value = e.latlng.lng.toFixed(6);
+  });
+}
+
+// ===== 定位 =====
+$("useLocation").addEventListener("click", () => {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    marker.setLatLng([lat,lng]);
+    map.setView([lat,lng], 15);
+    $("lat").value = lat.toFixed(6);
+    $("lng").value = lng.toFixed(6);
+  });
+});
+
+// ===== 照片 =====
+$("photo").addEventListener("change", e => {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoData = reader.result;
+    $("preview").src = photoData;
+    $("preview").classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+});
+
+// ===== 儲存 =====
+$("save").addEventListener("click", () => {
+  const record = {
+    id: Date.now(),
+    date: $("date").value,
+    time: $("time").value,
+    lat: $("lat").value,
+    lng: $("lng").value,
+    catchName: $("catchName").value,
+    weight: $("weight").value,
+    note: $("note").value,
+    photoData
+  };
+
+  Object.keys(pickerData).forEach(k => {
+    record[k] = $(k).value;
+  });
+
+  const records = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  records.unshift(record);
+  localStorage.setItem(storageKey, JSON.stringify(records));
+
+  alert("已儲存！");
+});
